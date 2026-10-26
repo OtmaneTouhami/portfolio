@@ -14,7 +14,7 @@ export default function Hero() {
     currentStudy
       ? `${currentStudy.title} @ ${currentStudy.org} (${currentStudy.start} – ${currentStudy.end})`
       : undefined,
-    "Open to 2025 software engineering internships",
+    "Software Engineer · Cloud Infrastructure · Applied AI",
   ].filter(Boolean) as string[];
 
   function scrollToId(id: string) {

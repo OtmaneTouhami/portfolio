@@ -25,6 +25,7 @@ import { FiCpu } from "react-icons/fi";
 import { motion } from "framer-motion";
 
 const iconMap: Record<StackIcon, IconType> = {
+  generic: FiCpu,
   typescript: SiTypescript,
   react: SiReact,
   nextjs: SiNextdotjs,
