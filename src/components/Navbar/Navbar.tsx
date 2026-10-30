@@ -73,7 +73,7 @@ export function Navbar() {
           className="font-semibold text-base hover:text-accent transition-colors text-white"
           aria-label="Go to top"
         >
-          Otmane Touhami
+          O.T
         </button>
 
         {/* Desktop Navigation */}
