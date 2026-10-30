@@ -17,7 +17,7 @@ type ContactDraft = {
   message: string;
 };
 
-const BOOT_MESSAGE = `Welcome to otmane.dev portfolio CLI!\nType 'portfolio --help' or '-h' to see available commands.\nPress Tab to toggle command suggestions.`;
+const BOOT_MESSAGE = `Welcome to Otmane Touhami portfolio CLI!\nType 'portfolio --help' or '-h' to see available commands.\nPress Tab to toggle command suggestions.`;
 
 const MAX_LINES = 1000; // Limit CLI history to prevent memory issues
 
