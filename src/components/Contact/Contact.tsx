@@ -2,15 +2,29 @@ import { useState } from "react";
 import emailjs from "@emailjs/browser";
 import { profile } from "../../data/profile";
 import { motion } from "framer-motion";
+import RecaptchaField from "../RecaptchaField";
 
 export default function Contact() {
   const [status, setStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const captchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
+    if (formData.get("fax_number")) {
+      setStatus("✗ Failed to send");
+      return;
+    }
+
+    if (!captchaToken) {
+      setStatus("✗ Please complete the CAPTCHA");
+      return;
+    }
+
     const name = formData.get("name")?.toString() || "";
     const email = formData.get("email")?.toString() || "";
     const message = formData.get("message")?.toString() || "";
@@ -20,14 +34,18 @@ export default function Contact() {
       await emailjs.send(
         import.meta.env.VITE_EMAILJS_SERVICE_ID,
         import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        { name, email, message },
+        { name, email, message, "g-recaptcha-response": captchaToken },
         { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
       );
       setStatus("✓ Sent successfully");
       form.reset();
+      setCaptchaToken(null);
+      setCaptchaResetKey((key) => key + 1);
     } catch (err) {
       console.error(err);
       setStatus("✗ Failed to send");
+      setCaptchaToken(null);
+      setCaptchaResetKey((key) => key + 1);
     } finally {
       setLoading(false);
     }
@@ -152,9 +170,20 @@ export default function Contact() {
                 placeholder="Your message..."
               />
             </div>
+            <div aria-hidden="true" className="absolute -left-[10000px]">
+              <label>
+                Fax number
+                <input name="fax_number" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+            <RecaptchaField
+              siteKey={captchaSiteKey}
+              resetKey={captchaResetKey}
+              onTokenChange={setCaptchaToken}
+            />
             <div className="flex items-center gap-3">
               <button
-                disabled={loading}
+                disabled={loading || !captchaSiteKey || !captchaToken}
                 className="px-5 py-2.5 bg-cyan-500 text-black rounded text-sm font-medium hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {loading ? "Sending..." : "Send"}

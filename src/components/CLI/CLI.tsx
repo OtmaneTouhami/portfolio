@@ -6,6 +6,7 @@ import { profile } from "../../data/profile";
 import { timeline } from "../../data/timeline";
 import { developer } from "../../data/developer-data";
 import emailjs from "@emailjs/browser";
+import RecaptchaField from "../RecaptchaField";
 
 type Line = { id: number; text: string };
 
@@ -44,6 +45,9 @@ export default function CLI() {
     email: "",
     message: "",
   });
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const captchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
   const [ctrlDown, setCtrlDown] = useState(false);
   type SuggestionItem = { insertText: string; display: string; desc?: string };
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
@@ -1013,6 +1017,7 @@ export default function CLI() {
     setPromptStep(0);
     setPromptLabel("Name: ");
     setDraft({ name: "", email: "", message: "" });
+    setCaptchaToken(null);
   }
 
   function validateEmail(email: string): boolean {
@@ -1020,12 +1025,17 @@ export default function CLI() {
     return re.test(email);
   }
 
-  async function sendEmail(data: ContactDraft) {
+  async function sendEmail(data: ContactDraft, captchaToken: string) {
     try {
       await emailjs.send(
         import.meta.env.VITE_EMAILJS_SERVICE_ID,
         import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        { name: data.name, email: data.email, message: data.message },
+        {
+          name: data.name,
+          email: data.email,
+          message: data.message,
+          "g-recaptcha-response": captchaToken,
+        },
         { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
       );
       return true;
@@ -1135,13 +1145,24 @@ export default function CLI() {
           }
           println(`Message: ${value}`);
           const finalDraft = { ...draft, message: value };
+          setDraft(finalDraft);
+          println("Complete the CAPTCHA below, then press Enter to send.");
+          setPromptStep(3);
+          setPromptLabel("Ready: ");
+        } else if (promptStep === 3) {
+          if (!captchaToken) {
+            println("Please complete the CAPTCHA below before sending.");
+            setInput("");
+            return;
+          }
+
           println("Sending...");
-          const success = await sendEmail(finalDraft);
+          const success = await sendEmail(draft, captchaToken);
           if (success) {
             println(
               [
-                `From: ${finalDraft.name} <${finalDraft.email}>`,
-                `Message: ${finalDraft.message}`,
+                `From: ${draft.name} <${draft.email}>`,
+                `Message: ${draft.message}`,
                 "Status: Sent successfully! ✓",
               ].join("\n")
             );
@@ -1150,6 +1171,8 @@ export default function CLI() {
               "Error: Failed to send email. Please check your EmailJS configuration."
             );
           }
+          setCaptchaToken(null);
+          setCaptchaResetKey((key) => key + 1);
           setPromptMode(null);
           setPromptStep(0);
           setPromptLabel("");
@@ -1284,6 +1307,15 @@ export default function CLI() {
 
             {renderSuggestionsDropdown()}
           </div>
+          {promptMode === "dev-contact" && promptStep === 3 && (
+            <div className="mt-3">
+              <RecaptchaField
+                siteKey={captchaSiteKey}
+                resetKey={captchaResetKey}
+                onTokenChange={setCaptchaToken}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

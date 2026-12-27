@@ -124,6 +124,7 @@ portfolio/
    VITE_EMAILJS_SERVICE_ID=your_service_id
    VITE_EMAILJS_TEMPLATE_ID=your_template_id
    VITE_EMAILJS_PUBLIC_KEY=your_public_key
+   VITE_RECAPTCHA_SITE_KEY=your_recaptcha_v2_site_key
    ```
 
 4. **Add your data**
@@ -260,7 +261,11 @@ This portfolio uses [EmailJS](https://www.emailjs.com/) for the contact form:
 1. Create an EmailJS account
 2. Set up an email service
 3. Create an email template
-4. Copy your credentials to `.env`
+4. Register a **reCAPTCHA v2 Checkbox** site for your deployed domain and copy its site key to `VITE_RECAPTCHA_SITE_KEY` in `.env`.
+5. In the EmailJS template settings, enable **reCAPTCHA v2 verification** and enter the matching reCAPTCHA secret key.
+6. Copy your EmailJS credentials to `.env` as shown above.
+
+Both the GUI and CLI contact forms use the same EmailJS template and require a completed CAPTCHA. The reCAPTCHA secret belongs only in the EmailJS dashboard; never add it to the frontend or a `VITE_` variable. Also configure appropriate EmailJS account usage limits to reduce abuse.
 
 Template variables:
 
@@ -317,6 +322,7 @@ Required environment variables:
 | `VITE_EMAILJS_SERVICE_ID`  | EmailJS service ID  |
 | `VITE_EMAILJS_TEMPLATE_ID` | EmailJS template ID |
 | `VITE_EMAILJS_PUBLIC_KEY`  | EmailJS public key  |
+| `VITE_RECAPTCHA_SITE_KEY`  | reCAPTCHA v2 site key |
 
 ## 📄 License
 
